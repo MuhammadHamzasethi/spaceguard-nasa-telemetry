@@ -1,0 +1,6 @@
+Episode length (samples),SMAP episodes,SMAP samples,MSL episodes,MSL samples
+1,1380,1380,5,5
+2 to 5,1350,3982,25,85
+6 to 20,788,7481,66,771
+21 to 100,88,3550,15,582
+Over 100,11,2375,0,0

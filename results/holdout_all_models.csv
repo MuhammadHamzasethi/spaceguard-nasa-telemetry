@@ -1,0 +1,13 @@
+Spacecraft,Model,Accuracy,Precision,Recall,FPR,F1,ROC-AUC,Selected
+SMAP,Baseline Logistic Regression,0.5254,0.1843,0.8300,0.5175,0.3016,0.5168,no
+SMAP,Baseline Decision Tree,0.7268,0.2151,0.4578,0.2353,0.2927,0.5495,yes
+SMAP,Tuned Logistic Regression,0.5257,0.1846,0.8314,0.5174,0.3021,0.5168,no
+SMAP,Tuned Decision Tree,0.6941,0.2028,0.5042,0.2792,0.2893,0.5676,no
+SMAP,K-Means,0.8108,0.0822,0.0523,0.0823,0.0640,0.6028,no
+SMAP,Isolation Forest,0.8017,0.0755,0.0539,0.0930,0.0629,0.5660,no
+MSL,Baseline Logistic Regression,0.7683,0.1713,0.3115,0.1778,0.2211,0.6759,no
+MSL,Baseline Decision Tree,0.7719,0.1876,0.3486,0.1781,0.2439,0.5744,no
+MSL,Tuned Logistic Regression,0.7683,0.1713,0.3115,0.1778,0.2211,0.6759,no
+MSL,Tuned Decision Tree,0.8133,0.1731,0.2036,0.1148,0.1871,0.6657,yes
+MSL,K-Means,0.7804,0.1065,0.1463,0.1448,0.1233,0.5023,no
+MSL,Isolation Forest,0.8765,0.2729,0.1025,0.0322,0.1490,0.6413,no

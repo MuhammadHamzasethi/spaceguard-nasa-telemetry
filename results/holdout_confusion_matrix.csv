@@ -1,0 +1,3 @@
+Spacecraft,True negative,False positive,False negative,True positive
+SMAP,60985,18768,6090,5143
+MSL,11126,1443,1181,302

@@ -1,0 +1,5 @@
+Spacecraft,Model,Unseen folds,Standard deviation,Training folds
+SMAP,Logistic Regression,0.1169,0.0253,0.1587
+SMAP,Decision Tree,0.2169,0.0727,0.6789
+MSL,Logistic Regression,0.3642,0.1387,0.3682
+MSL,Decision Tree,0.2235,0.1071,0.5115

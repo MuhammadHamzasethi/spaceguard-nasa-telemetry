@@ -1,0 +1,11 @@
+Spacecraft,Metric,Value,Low,High
+SMAP,F1,0.2927,0.1454,0.4020
+SMAP,Recall,0.4578,0.4266,0.4806
+SMAP,False-positive rate,0.2353,0.1319,0.3465
+SMAP,Recall minus FPR,0.2225,0.1045,0.3294
+SMAP,F1 minus flag-every-sample F1,0.0729,-0.0083,0.1561
+MSL,F1,0.1871,0.1384,0.2766
+MSL,Recall,0.2036,0.1378,0.3607
+MSL,False-positive rate,0.1148,0.0169,0.2096
+MSL,Recall minus FPR,0.0888,0.0077,0.2496
+MSL,F1 minus flag-every-sample F1,-0.0038,-0.1336,0.1437

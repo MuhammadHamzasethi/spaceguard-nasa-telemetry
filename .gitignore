@@ -1,14 +1,12 @@
-# NASA data is downloaded separately
+# The NASA data has to be downloaded separately
 *.zip
 *.npy
 data/
 
-# Generated models and results
-results/
+# Trained models
 *.joblib
-*.parquet
 
-# Python and notebooks
+# Python and notebook leftovers
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store

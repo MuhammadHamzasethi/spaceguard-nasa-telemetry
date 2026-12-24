@@ -1,0 +1,9 @@
+Spacecraft,Cluster,Share of samples,Anomalous
+SMAP,"Low, steady",43.1%,14.4%
+SMAP,"Mid-range, changing",29.2%,9.7%
+SMAP,"High, steady",26.3%,14.8%
+SMAP,Commands active,1.4%,5.1%
+MSL,"High, steady",42.1%,12.0%
+MSL,"Low, changing",37.6%,6.8%
+MSL,Commands active,19.7%,12.6%
+MSL,Extreme readings,0.6%,82.5%

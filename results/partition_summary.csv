@@ -1,0 +1,7 @@
+Spacecraft,Partition,Channels,Samples,Anomalous,Anomaly share
+SMAP,Train,32,256725,33298,13.0%
+SMAP,Validation,11,88061,11441,13.0%
+SMAP,Holdout,11,90986,11233,12.3%
+MSL,Train,16,48964,5203,10.6%
+MSL,Validation,5,10686,1080,10.1%
+MSL,Holdout,6,14052,1483,10.6%
