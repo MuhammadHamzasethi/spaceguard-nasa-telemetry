@@ -1,0 +1,14 @@
+# NASA data is downloaded separately
+*.zip
+*.npy
+data/
+
+# Generated models and results
+results/
+*.joblib
+*.parquet
+
+# Python and notebooks
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
