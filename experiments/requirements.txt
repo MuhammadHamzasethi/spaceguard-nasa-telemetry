@@ -1,0 +1,6 @@
+tensorflow==2.22.1
+mlflow==3.19.0
+scikit-learn==1.6.1
+pandas==2.2.3
+matplotlib
+pytest

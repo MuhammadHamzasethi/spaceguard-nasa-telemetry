@@ -98,6 +98,10 @@ One MSL cluster of extreme readings is different: 82.5% of it is anomalous. But 
 
 If I continued, I would try a forecasting model with a longer memory, join nearby alarms together, and test on new data, because this test set has now been used.
 
+## Follow-up: a neural network
+
+A small TensorFlow network that looks back up to 200 samples was added later, with every run tracked in MLflow. With the settings picked by cross-validation, it scored lower than the Decision Tree on the validation channels (F1 0.18 against 0.26 on SMAP, 0.11 against 0.16 on MSL), so the final models stay the same. The held-back channels were not opened again. The [`experiments/`](experiments) folder has the code, the reasons and how to run it.
+
 ## Running it yourself
 
 The project was made in Google Colab. The final cells ran on Python 3.13.18, and the library versions are in [`requirements.txt`](requirements.txt).
