@@ -1,24 +1,6 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 54C: DATA CHECKS, CORRELATION HEATMAP, ELBOW CURVE AND CLUSTER ANALYSIS
-# ==============================================================================================================
-# PURPOSE
-#   Add the items that the OEL asks for and the notebook does not have yet:
-#   data types, duplicate rows, missing-value chart, correlation heatmap, Elbow Method and cluster plots.
-#
-# REQUIRES
-#   Cell 54A in this same runtime. Cell 54B's saved K-Means models (read from Drive if not in memory).
-#
-# METHOD
-#   - Data checks read the original Train and Validation files. Nothing in them is changed.
-#   - Correlation, elbow and cluster analysis use Train only.
-#   - The elbow curve fits temporary K-Means models for K = 1 to 10. They are not saved and not used later.
-#   - K stays at 4, as selected by silhouette score in Cell 42. The clusters come from the saved models.
-#   - Anomaly labels are used only to describe the finished clusters.
-#
-# DATA POLICY
-#   - Does not use Holdout.
-#   - Writes only to results/figures/recovery_v1 and results/evaluation/recovery_v1.
-# ==============================================================================================================
+# Cell 54C: Data checks, correlation heatmap, elbow curve and cluster analysis
+# Extra data checks, correlation heatmap, elbow curve and cluster plots. Uses Train and Validation only.
+# Run Cells 54A and 54B first.
 
 import io
 import json
@@ -40,9 +22,7 @@ print(LINE)
 print("SPACEGUARD - CELL 54C: DATA CHECKS, CORRELATION, ELBOW CURVE AND CLUSTER ANALYSIS")
 print(LINE)
 
-# --------------------------------------------------------------------------------------------------------------
-# 1. VERIFY REQUIRED OBJECTS
-# --------------------------------------------------------------------------------------------------------------
+# Verify required objects
 print("\n1. VERIFYING REQUIRED OBJECTS")
 print("-" * 110)
 
@@ -87,7 +67,6 @@ def cell54c_check(name, passed, details=""):
     """Record one integrity check. Failures are reported together at the end."""
     cell54c_checks.append({"check": name, "status": "PASS" if bool(passed) else "FAIL", "details": str(details)})
 
-
 cell54c_check("Both K-Means models have K = 4",
               all(m.n_clusters == PROJECT_K for m in kmeans_by_spacecraft.values()))
 cell54c_check("Only Train and Validation data are loaded",
@@ -103,9 +82,7 @@ CHART_STYLE = {
 }
 figures = {}
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. DATA TYPES, MISSING VALUES AND DUPLICATE ROWS
-# --------------------------------------------------------------------------------------------------------------
+# Data types, missing values and duplicate rows
 print("\n2. DATA TYPES, MISSING VALUES AND DUPLICATE ROWS (ORIGINAL TRAIN AND VALIDATION FILES)")
 print("-" * 110)
 
@@ -174,9 +151,7 @@ with plt.rc_context(CHART_STYLE):
     figures["01_missing_values.png"] = fig
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 3. CORRELATION HEATMAP
-# --------------------------------------------------------------------------------------------------------------
+# Correlation heatmap
 print("\n3. CORRELATION HEATMAP (TRAIN)")
 print("-" * 110)
 
@@ -242,9 +217,7 @@ with plt.rc_context(CHART_STYLE):
     figures["02_correlation_heatmap.png"] = fig
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. ELBOW METHOD
-# --------------------------------------------------------------------------------------------------------------
+# Elbow method
 print("\n4. ELBOW METHOD (TRAIN, TEMPORARY MODELS)")
 print("-" * 110)
 
@@ -294,9 +267,7 @@ with plt.rc_context(CHART_STYLE):
     figures["03_elbow_curve.png"] = fig
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. CLUSTER PROFILES
-# --------------------------------------------------------------------------------------------------------------
+# Cluster profiles
 print("\n5. CLUSTER PROFILES (TRAIN)")
 print("-" * 110)
 
@@ -316,7 +287,6 @@ def readable_name(feature):
     if feature == "original_feature_0":
         return "telemetry_value"
     return feature.replace("original_feature_", "command_")
-
 
 profile_records, cluster_labels = [], {}
 for spacecraft in SPACECRAFT:
@@ -360,9 +330,7 @@ cell54c_check("Every Train row belongs to one cluster", all(
     == len(model_datasets[s]["Train"]["y"]) for s in SPACECRAFT))
 cell54c_check("All 8 clusters contain Train rows", len(cell54c_cluster_df) == 8 and (cell54c_cluster_df["rows"] > 0).all())
 
-# --------------------------------------------------------------------------------------------------------------
-# 6. CLUSTER VISUALISATION
-# --------------------------------------------------------------------------------------------------------------
+# Cluster visualisation
 print("\n6. CLUSTER VISUALISATION (PCA, FOR DISPLAY ONLY)")
 print("-" * 110)
 
@@ -425,9 +393,7 @@ with plt.rc_context(CHART_STYLE):
     figures["05_cluster_profiles.png"] = fig
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 7. AUDIT AND SAVE
-# --------------------------------------------------------------------------------------------------------------
+# Audit and save
 print("\n7. INTEGRITY AUDIT")
 print("-" * 110)
 

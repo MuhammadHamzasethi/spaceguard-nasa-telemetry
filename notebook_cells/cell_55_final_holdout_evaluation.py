@@ -1,35 +1,6 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 55: ONE-TIME FINAL HOLDOUT EVALUATION
-# ==============================================================================================================
-#
-#   WARNING: THE HOLDOUT RESULTS MUST NOT BE USED TO CHANGE THE SYSTEM.
-#   After this cell, no model, threshold, feature or selection may be changed and reported as unbiased.
-#
-# PURPOSE
-#   Score the models frozen by Cell 54 on the 17 Holdout channels, once, and compare with Train and Validation.
-#
-# REQUIRES
-#   Cell 54's freeze files, the NASA archive and the label file, all on Google Drive.
-#   No variables from memory are needed, so this cell also works in a new Colab session.
-#
-# METHOD
-#   1. Check that the frozen files are unchanged.
-#   2. Rehearse the whole pipeline on Validation. It must reproduce the Cell 54 results.
-#      If it does not, the cell stops and Holdout stays closed.
-#   3. Score Holdout and save the predictions before any result is shown.
-#      Running the cell again shows the saved predictions and does not score Holdout again.
-#
-# ROLES, FIXED IN CELL 54
-#   - Final result: the selected SMAP model and the selected MSL model.
-#   - Comparison only: the other ten configurations.
-#
-# NOTE
-#   This Holdout is an internal set of channels from the labelled NASA test telemetry.
-#   It is not an official NASA benchmark test set.
-#
-# DATA POLICY
-#   No training, no scaler fitting, no tuning and no new threshold.
-# ==============================================================================================================
+# Cell 55: One-time final Holdout evaluation
+# Scores the locked models on Holdout once. Do not change any model or threshold after this.
+# It first repeats the Validation results, and stops if they do not match.
 
 import ast
 import hashlib
@@ -66,10 +37,7 @@ def file_sha256(path):
     with open(path, "rb") as file:
         return hashlib.sha256(file.read()).hexdigest()
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. FROZEN SYSTEM
-# --------------------------------------------------------------------------------------------------------------
+# Frozen system
 print("\n1. VERIFYING THE FROZEN SYSTEM")
 print("-" * 110)
 
@@ -127,9 +95,7 @@ for spacecraft in SPACECRAFT:
     print(f"{spacecraft}: {names[primary_keys[spacecraft]]}, threshold "
           f"{thresholds[primary_keys[spacecraft]]['threshold']}, {len(channels[(spacecraft, 'Holdout')])} Holdout channels")
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. PIPELINE (SAME STEPS AS CELLS 32, 33, 34 AND 49)
-# --------------------------------------------------------------------------------------------------------------
+# Pipeline (same steps as Cells 32, 33, 34 and 49)
 labels_df = pd.read_csv(LABEL_PATH)
 labels_df.columns = labels_df.columns.str.strip()
 label_map = {}
@@ -255,10 +221,7 @@ def evaluate(predictions):
         })
     return pd.DataFrame(records), pd.DataFrame(event_records)
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 3. REHEARSAL ON VALIDATION
-# --------------------------------------------------------------------------------------------------------------
+# Rehearsal on Validation
 print("\n2. REHEARSAL ON VALIDATION (HOLDOUT STILL CLOSED)")
 print("-" * 110)
 
@@ -279,9 +242,7 @@ print(f"Largest difference from Cell 54 in any count: {int(rehearsal['difference
 train_df, _ = evaluate(predict_partition("Train", list(primary_keys.values())))
 print("Train results calculated for the two selected models, to measure overfitting.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. OPEN HOLDOUT ONCE
-# --------------------------------------------------------------------------------------------------------------
+# Open Holdout once
 print("\n3. HOLDOUT")
 print("-" * 110)
 
@@ -322,9 +283,7 @@ cell55_check("Every labelled Holdout interval is evaluated for every configurati
              all(r["events"] == expected_events[r["spacecraft"]] for _, r in holdout_df.iterrows()), expected_events)
 cell55_check("Scores are finite", np.isfinite(holdout_predictions["score"]).all())
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. FINAL RESULT
-# --------------------------------------------------------------------------------------------------------------
+# Final result
 print("\n4. FINAL RESULT: THE TWO SELECTED MODELS")
 print("-" * 110)
 
@@ -385,9 +344,7 @@ if related.any():
           f"F1 {2 * rest['TP'] / (2 * rest['TP'] + rest['FP'] + rest['FN']):.4f}, "
           f"recall {rest['TP'] / (rest['TP'] + rest['FN']):.4f}, FPR {rest['FP'] / (rest['FP'] + rest['TN']):.4f}")
 
-# --------------------------------------------------------------------------------------------------------------
-# 6. COMPARISON MODELS
-# --------------------------------------------------------------------------------------------------------------
+# Comparison models
 print("\n5. ALL SIX CONFIGURATIONS ON HOLDOUT (THE OTHER TEN ARE FOR COMPARISON ONLY)")
 print("-" * 110)
 cell55_comparison_df = holdout_df.merge(validation_df[KEYS + ["F1", "recall", "FPR"]], on=KEYS, suffixes=("", "_validation"))
@@ -396,9 +353,7 @@ with pd.option_context("display.width", 250, "display.max_columns", 40):
                                 "F1_validation", "ROC_AUC", "PR_AUC", "events_detected", "events",
                                 "episodes_per_1000_normal"]].round(4).to_string(index=False))
 
-# --------------------------------------------------------------------------------------------------------------
-# 7. CHARTS
-# --------------------------------------------------------------------------------------------------------------
+# Charts
 INK, MUTED, GRAY, BLUE = "#191919", "#666666", "#c4c4c4", "#257de0"
 PARTITION_COLORS = {"Train": "#d5d5d5", "Validation": "#9dc8f7", "Holdout": BLUE}
 STYLE = {"font.size": 10, "text.color": INK, "axes.edgecolor": GRAY, "axes.titlesize": 10.5, "axes.titlelocation": "left",
@@ -489,9 +444,7 @@ with plt.rc_context(STYLE):
     figures["10_holdout_by_channel.png"] = fig
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 8. SAVE AND AUDIT
-# --------------------------------------------------------------------------------------------------------------
+# Save and audit
 print("\n6. INTEGRITY AUDIT")
 print("-" * 110)
 

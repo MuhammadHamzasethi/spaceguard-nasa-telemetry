@@ -1,22 +1,5 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 56: FINAL MODEL COMPARISON
-# ==============================================================================================================
-#
-# PURPOSE
-#   Compare baseline, tuned and unsupervised models, Validation with Holdout, and SMAP with MSL.
-#
-# REQUIRES
-#   The result files saved by Cells 54 and 55 on Google Drive.
-#   No variables from memory are needed, so this cell also works in a new Colab session.
-#
-# TWO SEPARATE STAGES
-#   - Model selection used Validation only and was frozen in Cell 54.
-#   - Final evaluation used Holdout once, in Cell 55.
-#   Holdout differences between models are described here. They do not change the selected models.
-#
-# DATA POLICY
-#   Reads saved predictions and tables only. No telemetry is loaded, no model is loaded and nothing is trained.
-# ==============================================================================================================
+# Cell 56: Final model comparison
+# Compares all models on Validation and Holdout, using the saved results.
 
 import hashlib
 import json
@@ -47,10 +30,7 @@ def file_sha256(path):
     with open(path, "rb") as file:
         return hashlib.sha256(file.read()).hexdigest()
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. LOAD SAVED RESULTS
-# --------------------------------------------------------------------------------------------------------------
+# Load saved results
 if not os.path.isdir("/content/drive/MyDrive"):
     from google.colab import drive
     drive.mount("/content/drive")
@@ -120,19 +100,14 @@ def flag_all_f1(counts):
     positives = counts[..., 0] + counts[..., 2]
     return 2 * positives / (positives + counts.sum(axis=-1))
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 2. STAGE 1: SELECTION ON VALIDATION
-# --------------------------------------------------------------------------------------------------------------
+# Stage 1: selection on Validation
 print("\n1. MODEL SELECTION (VALIDATION ONLY, FROZEN IN CELL 54)")
 print("-" * 110)
 with pd.option_context("display.width", 250, "display.max_columns", 40, "display.max_colwidth", 60):
     print(validation_df[["spacecraft", "configuration", "accuracy", "precision", "recall", "FPR", "F1", "selection_status"]]
           .round(4).to_string(index=False))
 
-# --------------------------------------------------------------------------------------------------------------
-# 3. STAGE 2: FINAL EVALUATION ON HOLDOUT
-# --------------------------------------------------------------------------------------------------------------
+# Stage 2: final evaluation on Holdout
 print("\n2. FINAL EVALUATION (HOLDOUT, THE TWO SELECTED MODELS ONLY)")
 print("-" * 110)
 final_df = holdout_df[holdout_df["configuration"] == holdout_df["spacecraft"].map(selected)]
@@ -142,9 +117,7 @@ with pd.option_context("display.width", 250, "display.max_columns", 40):
     print(final_df[["spacecraft", "configuration", "accuracy", "precision", "recall", "specificity", "FPR", "F1",
                     "flag_all_F1", "ROC_AUC", "PR_AUC", "events_detected", "events"]].round(4).to_string(index=False))
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. VALIDATION AGAINST HOLDOUT
-# --------------------------------------------------------------------------------------------------------------
+# Validation against Holdout
 print("\n3. VALIDATION AGAINST HOLDOUT, ALL CONFIGURATIONS")
 print("-" * 110)
 comparison = validation_df[["spacecraft", "configuration", "precision", "recall", "FPR", "F1"]].merge(
@@ -162,9 +135,7 @@ with pd.option_context("display.width", 250, "display.max_columns", 40):
           .round(4).to_string(index=False))
 print("Recall minus FPR is 0 for random flagging. Below 0 is worse than random. Rank 1 is the highest F1.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. DIFFERENCES ON HOLDOUT, WITH UNCERTAINTY
-# --------------------------------------------------------------------------------------------------------------
+# Differences on Holdout, with uncertainty
 print("\n4. HOLDOUT F1 DIFFERENCES, WITH 95% INTERVALS FROM RESAMPLING CHANNELS")
 print("-" * 110)
 rng = np.random.default_rng(SEED)
@@ -192,9 +163,7 @@ with pd.option_context("display.width", 250, "display.max_columns", 40):
     print(difference_df.round(4).to_string(index=False))
 print("'clear' = the interval does not include 0. With 11 SMAP and 6 MSL channels, the intervals are approximate.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 6. SMAP WITHOUT THE TWO RELATED CHANNELS
-# --------------------------------------------------------------------------------------------------------------
+# SMAP without the two related channels
 print("\n5. SMAP WITHOUT D-3 AND D-4 (THEY RESEMBLE TRAIN CHANNEL D-1)")
 print("-" * 110)
 smap = channel_counts[(channel_counts["spacecraft"] == "SMAP") & (channel_counts["configuration"] == selected["SMAP"])]
@@ -208,9 +177,7 @@ related_df = pd.DataFrame(related_records)
 print(related_df.round(4).to_string(index=False))
 print("F1 depends on the anomaly share. Compare F1 with the flag-every-sample F1 of the same row, not only between rows.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 7. FINDINGS
-# --------------------------------------------------------------------------------------------------------------
+# Findings
 print("\n6. FINDINGS (WRITTEN FROM THE NUMBERS ABOVE)")
 print("-" * 110)
 findings = []
@@ -236,9 +203,7 @@ for number, finding in enumerate(findings, 1):
     print(f"{number}. {finding}")
 print("The selected models stay the same, whatever the Holdout ranking shows.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 8. CHART
-# --------------------------------------------------------------------------------------------------------------
+# Chart
 INK, MUTED, GRAY, BLUE, LIGHT = "#191919", "#666666", "#c4c4c4", "#257de0", "#9dc8f7"
 STYLE = {"font.size": 10, "text.color": INK, "axes.edgecolor": GRAY, "axes.titlesize": 10.5, "axes.titlelocation": "left",
          "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "figure.facecolor": "white",
@@ -271,9 +236,7 @@ with plt.rc_context(STYLE):
     fig.suptitle("Validation and Holdout results for every configuration (numbers show Holdout)", x=0.01, ha="left", fontsize=13)
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 9. SAVE AND AUDIT
-# --------------------------------------------------------------------------------------------------------------
+# Save and audit
 print("\n7. INTEGRITY AUDIT")
 print("-" * 110)
 os.makedirs(OUTPUT_DIR, exist_ok=True)

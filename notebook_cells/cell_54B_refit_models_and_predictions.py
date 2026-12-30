@@ -1,24 +1,6 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 54B: REFIT THE SAVED MODEL CONFIGURATIONS AND REGENERATE VALIDATION PREDICTIONS
-# ==============================================================================================================
-# PURPOSE
-#   Recreate the 12 fitted models and the Cell 49 prediction table that the runtime reset erased,
-#   prove that they match the results saved in the notebook, and store them on Google Drive.
-#
-# REQUIRES
-#   Cell 54A, run in this same runtime.
-#
-# METHOD
-#   - Fits each model once on Train, with the settings already chosen in Cells 36, 38, 42 and 43.
-#   - Runs no hyperparameter search and chooses no new threshold.
-#   - Supervised operating point: 0.5. Unsupervised operating point: 95th percentile of the Train scores.
-#   - Isolation Forest score: -score_samples (higher = more anomalous), as in Cells 43 and 49.
-#
-# DATA POLICY
-#   - Fits on Train only. Uses Validation only to compare with the saved results.
-#   - Does not use Holdout.
-#   - Writes only to results/models/recovery_v1 and results/evaluation/recovery_v1.
-# ==============================================================================================================
+# Cell 54B: Refit the saved model configurations and regenerate Validation predictions
+# Trains the 12 models again with the saved settings and checks them against the old results.
+# Run Cell 54A first in the same session.
 
 import json
 import os
@@ -46,9 +28,7 @@ print(LINE)
 print("SPACEGUARD - CELL 54B: REFIT MODELS AND REGENERATE VALIDATION PREDICTIONS")
 print(LINE)
 
-# --------------------------------------------------------------------------------------------------------------
-# 1. VERIFY THE CELL 54A OBJECTS
-# --------------------------------------------------------------------------------------------------------------
+# Verify the Cell 54A objects
 print("\n1. VERIFYING CELL 54A OBJECTS")
 print("-" * 110)
 
@@ -73,7 +53,6 @@ def cell54b_check(name, passed, details=""):
         "details": str(details)
     })
 
-
 expected_shapes = {
     ("SMAP", "Train"): (256725, 36), ("SMAP", "Validation"): (88061, 36),
     ("MSL", "Train"): (48964, 66), ("MSL", "Validation"): (10686, 66)
@@ -89,9 +68,7 @@ cell54b_check("Only Train and Validation data are loaded",
               all(set(model_datasets[s]) == {"Train", "Validation"}
                   and set(scaled_datasets[s]) == {"Train", "Validation"} for s in ["SMAP", "MSL"]))
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. SAVED CONFIGURATIONS
-# --------------------------------------------------------------------------------------------------------------
+# Saved configurations
 print("\n2. SAVED CONFIGURATIONS")
 print("-" * 110)
 
@@ -144,7 +121,6 @@ def anomaly_scores(group, model, X):
         return -model.score_samples(X)
     return model.predict_proba(X)[:, 1]
 
-
 # (TN, FP, FN, TP) saved in the output of Cell 49
 saved_confusion = {
     ("SMAP", BASELINE, LR): (34055, 42565, 3221, 8220),
@@ -171,9 +147,7 @@ LR_ROW_TOLERANCE = 0.001
 
 print("Configurations: 6 per spacecraft, 12 fits in total. Hyperparameter search: NONE")
 
-# --------------------------------------------------------------------------------------------------------------
-# 3. FIT ON TRAIN, PREDICT ON VALIDATION
-# --------------------------------------------------------------------------------------------------------------
+# Fit on Train, predict on Validation
 print("\n3. FITTING ON TRAIN AND PREDICTING VALIDATION")
 print("-" * 110)
 
@@ -276,9 +250,7 @@ group_cv_models = {s: {n: fitted_models[(s, TUNED, n)] for n in [LR, DT]} for s 
 kmeans_models = {s: {"model": fitted_models[(s, KM, KM)], "selected_k": 4} for s in ["SMAP", "MSL"]}
 isolation_forest_models = {s: fitted_models[(s, IF, IF)] for s in ["SMAP", "MSL"]}
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. RECONCILE EVENTS WITH CELLS 50 AND 52
-# --------------------------------------------------------------------------------------------------------------
+# Reconcile events with Cells 50 and 52
 print("\n4. VALIDATION RESULTS AND EVENT RECONCILIATION")
 print("-" * 110)
 display(cell54b_comparison_df.round(4))
@@ -311,9 +283,7 @@ cell54b_check("118 of 120 any-hit event detections, as in Cell 52",
 cell54b_check("Both misses are D-12, by Isolation Forest and K-Means",
               set(zip(missed_df["channel"], missed_df["model"])) == {("D-12", IF), ("D-12", KM)})
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. AUDIT AND SAVE
-# --------------------------------------------------------------------------------------------------------------
+# Audit and save
 print("\n5. INTEGRITY AUDIT")
 print("-" * 110)
 

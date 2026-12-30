@@ -1,30 +1,9 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 54: FINAL VALIDATION-BASED MODEL SELECTION AND FREEZE
-# ==============================================================================================================
-# PURPOSE
-#   Choose one model for SMAP and one for MSL from the six Validation-tested configurations,
-#   then freeze the models, thresholds and evaluation plan before the Holdout data are opened.
-#
-# REQUIRES
-#   The files that Cells 54A and 54B saved on Google Drive. No variables from memory are needed,
-#   so this cell also works in a new Colab session.
-#
-# SELECTION RULE (applied separately to SMAP and MSL)
-#   1. Drop a configuration if its recall is not higher than its false-positive rate (FPR).
-#      Such a model flags anomalies no more often than it flags normal samples.
-#   2. Keep the configurations whose F1 is within 0.01 of the best remaining F1.
-#      Differences this small are treated as equal performance.
-#   3. From those, choose the lowest FPR. Fewer false-alarm episodes breaks a tie.
-#
-# LIMITATION
-#   The rule was written after the Validation results had been seen, and the 0.01 margin is a judgement.
-#   Section 5 shows how the choice changes with other margins. Holdout played no part in the rule.
-#
-# DATA POLICY
-#   - No training, no hyperparameter search and no new threshold.
-#   - Reads saved Validation predictions only. Does not use Holdout.
-#   - An existing freeze is never overwritten.
-# ==============================================================================================================
+# Cell 54: Final Validation-based model selection and freeze
+# Picks one model per spacecraft from the Validation results and locks it:
+# 1. drop models whose recall is not above their false-positive rate
+# 2. keep those within 0.01 of the best F1
+# 3. take the lowest false-positive rate
+# I wrote this rule after seeing the Validation results, but before opening Holdout.
 
 import hashlib
 import json
@@ -56,10 +35,7 @@ def file_sha256(path):
     with open(path, "rb") as file:
         return hashlib.sha256(file.read()).hexdigest()
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. LOAD THE SAVED FILES
-# --------------------------------------------------------------------------------------------------------------
+# Load the saved files
 print("\n1. LOADING SAVED VALIDATION RESULTS")
 print("-" * 110)
 
@@ -112,9 +88,7 @@ cell54_check("Six configurations for each spacecraft", all(
     set(map(tuple, predictions.loc[predictions["spacecraft"] == s, KEYS[1:]].drop_duplicates().to_numpy()))
     == set(SHORT_NAMES) for s in SPACECRAFT) and len(saved_models) == 12)
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. VERIFY THE FROZEN PARTITION
-# --------------------------------------------------------------------------------------------------------------
+# Verify the frozen partition
 print("\n2. FROZEN CHANNEL PARTITION")
 print("-" * 110)
 
@@ -132,9 +106,7 @@ cell54_check("Partition is SMAP 32/11/11 and MSL 16/5/6", partition_counts == {
 cell54_check("No channel appears in two partitions", not partition_df[channel_column].duplicated().any())
 cell54_check("Predictions use exactly the 16 Validation channels", set(predictions["channel"]) == validation_channels)
 
-# --------------------------------------------------------------------------------------------------------------
-# 3. COMPARE THE SIX CONFIGURATIONS
-# --------------------------------------------------------------------------------------------------------------
+# Compare the six configurations
 print("\n3. VALIDATION COMPARISON")
 print("-" * 110)
 
@@ -208,9 +180,7 @@ cell54_check("False-alarm episodes match Cell 51 (22,220, within 1%)", abs(total
 cell54_check("118 of 120 events detected, as in Cell 52", cell54_comparison_df["events_detected"].sum() == 118
              and cell54_comparison_df["events"].sum() == 120)
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. APPLY THE SELECTION RULE
-# --------------------------------------------------------------------------------------------------------------
+# Apply the selection rule
 print("\n4. SELECTION")
 print("-" * 110)
 
@@ -229,7 +199,6 @@ def apply_rule(table, margin):
     status[ranked.index[0]] = "SELECTED"
     return ranked.iloc[0], status
 
-
 selected_rows = {}
 cell54_comparison_df["selection_status"] = ""
 for spacecraft in SPACECRAFT:
@@ -243,9 +212,7 @@ cell54_check("Exactly one configuration selected for each spacecraft",
              (cell54_comparison_df["selection_status"] == "SELECTED").groupby(cell54_comparison_df["spacecraft"])
              .sum().eq(1).all())
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. HOW STABLE IS THE CHOICE?
-# --------------------------------------------------------------------------------------------------------------
+# How stable is the choice?
 print("\n5. STABILITY OF THE CHOICE")
 print("-" * 110)
 
@@ -261,7 +228,6 @@ print(sensitivity_df.to_string(index=False))
 def f1_from_counts(counts):
     """F1 from summed TP, FP and FN. The last axis holds TP, FP, FN and the normal count."""
     return 2 * counts[..., 0] / (2 * counts[..., 0] + counts[..., 1] + counts[..., 2])
-
 
 # Resample whole channels, because samples from one channel are not independent.
 bootstrap_records = []
@@ -291,9 +257,7 @@ print("\nF1 difference (selected minus other), with a 95% interval from resampli
 print(cell54_bootstrap_df.round(4).to_string(index=False))
 print("An interval that contains 0 means that Validation cannot separate the two options.")
 
-# --------------------------------------------------------------------------------------------------------------
-# 6. CHART
-# --------------------------------------------------------------------------------------------------------------
+# Chart
 INK, MUTED, BLUE, GRAY = "#191919", "#666666", "#257de0", "#c4c4c4"
 with plt.rc_context({"font.size": 10, "text.color": INK, "axes.edgecolor": GRAY, "axes.titlesize": 10,
                      "axes.titlelocation": "left", "axes.spines.top": False, "axes.spines.right": False,
@@ -326,9 +290,7 @@ with plt.rc_context({"font.size": 10, "text.color": INK, "axes.edgecolor": GRAY,
                               x=0.01, ha="left", fontsize=13)
     plt.show()
 
-# --------------------------------------------------------------------------------------------------------------
-# 7. FREEZE
-# --------------------------------------------------------------------------------------------------------------
+# Freeze
 print("\n7. FREEZE RECORD")
 print("-" * 110)
 
@@ -379,7 +341,6 @@ def configuration_record(key):
         "feature_count": int(fitted.n_features_in_), "preprocessing": preprocessing,
         "training_partition": f"Train, {partition_counts[(spacecraft, 'Train')]} {spacecraft} channels"
     }
-
 
 primary_keys = {s: (s, selected_rows[s]["model_group"], selected_rows[s]["model"]) for s in SPACECRAFT}
 metric_columns = ["accuracy", "precision", "recall", "specificity", "FPR", "F1", "false_alarm_episodes",
@@ -454,9 +415,7 @@ if not failed_before_saving:
                      and reloaded["primary_keys"] == primary_keys and os.path.getsize(FREEZE_JSON) > 0)
         freeze_status = f"FROZEN at {freeze_record['frozen_utc']}"
 
-# --------------------------------------------------------------------------------------------------------------
-# 8. AUDIT
-# --------------------------------------------------------------------------------------------------------------
+# Audit
 print("\n8. INTEGRITY AUDIT")
 print("-" * 110)
 

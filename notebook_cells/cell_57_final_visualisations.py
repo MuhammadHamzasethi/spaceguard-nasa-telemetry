@@ -1,24 +1,5 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 57: FINAL VISUALISATIONS
-# ==============================================================================================================
-#
-# PURPOSE
-#   Draw the final charts that Cells 54C to 56 did not draw:
-#     12  Dataset size and anomaly distribution
-#     13  ROC and precision-recall curves
-#     14  Labelled anomalies and model alarms on every Holdout channel
-#     15  Detection of each labelled Holdout interval, with delay
-#     16  Length of false-alarm episodes (bursts)
-#   The cell also lists every saved figure, so that you can pick figures for the report.
-#
-# REQUIRES
-#   The label file and the results saved by Cells 54A to 55 on Google Drive.
-#   No variables from memory are needed, so this cell also works in a new Colab session.
-#
-# DATA POLICY
-#   Reads saved predictions, saved tables and the label file. No telemetry is loaded, no model is loaded,
-#   nothing is trained and Holdout is not scored again. The charts describe results and change no decision.
-# ==============================================================================================================
+# Cell 57: Final visualisations
+# Draws the last charts from the saved results.
 
 import ast
 import hashlib
@@ -44,10 +25,7 @@ def cell57_check(name, passed, details="", required=False):
     if required and not passed:
         raise RuntimeError(f"Stopped. Failed check: {name} {details}")
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. LOAD SAVED RESULTS
-# --------------------------------------------------------------------------------------------------------------
+# Load saved results
 if not os.path.isdir("/content/drive/MyDrive"):
     from google.colab import drive
     drive.mount("/content/drive")
@@ -121,9 +99,7 @@ print("-" * 110)
 print(pd.concat([dataset_df[(dataset_df["spacecraft"] == s) & (dataset_df["partition"] == p)]
                  for s in SPACECRAFT for p in PARTITIONS]).round(4).to_string(index=False))
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. CHART STYLE
-# --------------------------------------------------------------------------------------------------------------
+# Chart style
 INK, MUTED, GRAY = "#191919", "#666666", "#c4c4c4"
 BLUE, LIGHT_BLUE, ORANGE = "#257de0", "#9dc8f7", "#f47230"
 STYLE = {"font.size": 10, "text.color": INK, "axes.edgecolor": GRAY, "axes.titlesize": 10.5, "axes.titlelocation": "left",
@@ -139,11 +115,8 @@ def finish(fig, title, file_name):
     figures[file_name] = fig
     plt.show()
 
-
 with plt.rc_context(STYLE):
-    # ----------------------------------------------------------------------------------------------------------
-    # 3. DATASET AND ANOMALY DISTRIBUTION
-    # ----------------------------------------------------------------------------------------------------------
+    # Dataset and anomaly distribution
     fig, axes = plt.subplots(2, 2, figsize=(12, 6), layout="constrained")
     rng = np.random.default_rng(42)
     for column, spacecraft in enumerate(SPACECRAFT):
@@ -175,9 +148,7 @@ with plt.rc_context(STYLE):
     fig.legend(handles, labels, frameon=False, ncol=2, loc="outside lower left")
     finish(fig, "Dataset size and anomaly distribution", "12_dataset_distribution.png")
 
-    # ----------------------------------------------------------------------------------------------------------
-    # 4. ROC AND PRECISION-RECALL CURVES
-    # ----------------------------------------------------------------------------------------------------------
+    # ROC and precision-recall curves
     fig, axes = plt.subplots(2, 2, figsize=(10.5, 9), layout="constrained")
     curve_records = []
     for column, spacecraft in enumerate(SPACECRAFT):
@@ -210,9 +181,7 @@ with plt.rc_context(STYLE):
     cell57_check("ROC-AUC and PR-AUC match Cell 55",
                  np.allclose(curves_df[["ROC_AUC", "PR_AUC"]], curves_df[["saved_ROC_AUC", "saved_PR_AUC"]], atol=1e-6))
 
-    # ----------------------------------------------------------------------------------------------------------
-    # 5. LABELS AND ALARMS ON EVERY HOLDOUT CHANNEL
-    # ----------------------------------------------------------------------------------------------------------
+    # Labels and alarms on every Holdout channel
     BINS = 200
     holdout = selected_predictions["Holdout"]
     channel_lists = {s: channel_df.loc[(channel_df["spacecraft"] == s) & (channel_df["partition"] == "Holdout"), "channel"].tolist()
@@ -241,9 +210,7 @@ with plt.rc_context(STYLE):
     finish(fig, "Labelled anomalies and model alarms on every Holdout channel (blue outside orange = false alarm)",
            "14_holdout_alarm_timeline.png")
 
-    # ----------------------------------------------------------------------------------------------------------
-    # 6. DETECTION OF EACH LABELLED INTERVAL
-    # ----------------------------------------------------------------------------------------------------------
+    # Detection of each labelled interval
     event_tables = {s: events_df[events_df["spacecraft"] == s].sort_values("point_recall", ascending=False) for s in SPACECRAFT}
     fig, axes = plt.subplots(2, 2, figsize=(13, 8.5), layout="constrained", sharex="col",
                              height_ratios=[len(event_tables[s]) for s in SPACECRAFT])
@@ -269,9 +236,7 @@ with plt.rc_context(STYLE):
             ax.tick_params(length=0)
     finish(fig, "Detection of each labelled Holdout interval", "15_holdout_interval_detection.png")
 
-    # ----------------------------------------------------------------------------------------------------------
-    # 7. FALSE-ALARM EPISODES
-    # ----------------------------------------------------------------------------------------------------------
+    # False-alarm episodes
     edges, bin_names = [0, 1, 5, 20, 100, np.inf], ["1", "2 to 5", "6 to 20", "21 to 100", "Over 100"]
     episode_records = []
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), layout="constrained", sharey=True)
@@ -307,9 +272,7 @@ with plt.rc_context(STYLE):
     finish(fig, "False alarms on Holdout: many short episodes or a few long bursts?", "16_false_alarm_episodes.png")
     episode_df = pd.DataFrame(episode_records)
 
-# --------------------------------------------------------------------------------------------------------------
-# 8. NUMBERS BEHIND THE CHARTS
-# --------------------------------------------------------------------------------------------------------------
+# Numbers behind the charts
 print("\n2. CURVES")
 print("-" * 110)
 print(curves_df[["spacecraft", "partition", "ROC_AUC", "PR_AUC", "anomaly_share"]].round(4).to_string(index=False))
@@ -324,9 +287,7 @@ print("\n4. FALSE-ALARM EPISODES")
 print("-" * 110)
 print(episode_df.to_string(index=False))
 
-# --------------------------------------------------------------------------------------------------------------
-# 9. SAVE AND AUDIT
-# --------------------------------------------------------------------------------------------------------------
+# Save and audit
 print("\n5. INTEGRITY AUDIT")
 print("-" * 110)
 os.makedirs(FIGURE_DIR, exist_ok=True)

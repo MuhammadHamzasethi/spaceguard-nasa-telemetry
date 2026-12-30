@@ -1,24 +1,6 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 54A: RECOVER DATA, FROZEN PARTITION, FEATURES AND SCALERS
-# ==============================================================================================================
-# PURPOSE
-#   Rebuild, in a fresh Colab runtime, the data objects that Cells 1-34 created and the reset erased.
-#
-# WHAT IT REPLACES
-#   The parts of Cells 1-8, 11, 18, 19, 23, 25-27, 29-34 that Cell 54 depends on. Those cells stay in the notebook.
-#
-# METHOD (identical to the original cells)
-#   - Expert intervals: merged as in Cell 18, inclusive end positions as in Cell 19.
-#   - Partition: the frozen Cell 30 channel lists, copied from the saved Cell 32 output. No new split is searched.
-#   - Features: the 11 causal features of Cell 32, first row of each channel dropped as in Cell 33.
-#   - Scaling: StandardScaler fitted on Train only, separately for SMAP and MSL, as in Cell 34.
-#
-# DATA POLICY
-#   - Trains no model.
-#   - Loads Train and Validation telemetry only. Holdout telemetry files are never opened.
-#   - Reads archive.zip and labeled_anomalies.csv without changing them.
-#   - Writes only to results/models/recovery_v1 and results/evaluation/recovery_v1.
-# ==============================================================================================================
+# Cell 54A: Recover data, frozen partition, features and scalers
+# Rebuilds the data after the Colab reset, using the same split, features and scaling as Cells 1 to 34.
+# Holdout files are not opened here.
 
 import ast
 import io
@@ -50,10 +32,7 @@ def cell54a_check(name, passed, details=""):
         "details": str(details)
     })
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. GOOGLE DRIVE AND SOURCE FILES
-# --------------------------------------------------------------------------------------------------------------
+# Google Drive and source files
 print("\n1. GOOGLE DRIVE AND SOURCE FILES")
 print("-" * 110)
 
@@ -72,9 +51,7 @@ for required_path in [ARCHIVE_PATH, LABEL_PATH]:
         raise FileNotFoundError("Required project file not found: " + required_path)
     print("Found:", required_path)
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. EXPERT LABELS (CELLS 8, 18 AND 23)
-# --------------------------------------------------------------------------------------------------------------
+# Expert labels (Cells 8, 18 and 23)
 print("\n2. EXPERT LABELS")
 print("-" * 110)
 
@@ -130,9 +107,7 @@ cell54a_check("P-2 merged to [5300, 6575]", label_map["P-2"] == [[5300, 6575]], 
 cell54a_check("63,738 anomalous positions in total",
               int(interval_df["length"].sum()) == 63738, int(interval_df["length"].sum()))
 
-# --------------------------------------------------------------------------------------------------------------
-# 3. FROZEN CHANNEL PARTITION (CELL 30)
-# --------------------------------------------------------------------------------------------------------------
+# Frozen channel partition (Cell 30)
 print("\n3. FROZEN CHANNEL PARTITION")
 print("-" * 110)
 
@@ -187,9 +162,7 @@ cell54a_check("Every channel is under its correct spacecraft",
               all(spacecraft_lookup[row.channel] == row.spacecraft
                   for row in experiment_partition_df.itertuples()))
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. TELEMETRY, LABELS AND CAUSAL FEATURES (CELLS 19, 31, 32 AND 33) - TRAIN AND VALIDATION ONLY
-# --------------------------------------------------------------------------------------------------------------
+# Telemetry, labels and causal features (Cells 19, 31, 32 and 33) - Train and Validation only
 print("\n4. BUILDING MODEL-READY TRAIN AND VALIDATION DATA")
 print("-" * 110)
 
@@ -220,7 +193,6 @@ def build_causal_temporal_features(X):
             rolling.max().to_numpy()
         ])
     return np.column_stack(columns)
-
 
 anomaly_masks = {}
 model_datasets = {"SMAP": {}, "MSL": {}}
@@ -320,9 +292,7 @@ cell54a_check("Temporal features use no future samples",
               np.allclose(build_causal_temporal_features(probe)[:30],
                           build_causal_temporal_features(probe_changed)[:30], equal_nan=True))
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. TRAIN-ONLY SCALING (CELL 34)
-# --------------------------------------------------------------------------------------------------------------
+# Train-only scaling (Cell 34)
 print("\n5. TRAIN-ONLY SCALING")
 print("-" * 110)
 
@@ -355,9 +325,7 @@ cell54a_check("21 constant MSL Train features, as in Cell 35",
               int((preprocessing_objects["MSL"].var_ == 0).sum()) == 21,
               int((preprocessing_objects["MSL"].var_ == 0).sum()))
 
-# --------------------------------------------------------------------------------------------------------------
-# 6. AUDIT AND SAVE
-# --------------------------------------------------------------------------------------------------------------
+# Audit and save
 print("\n6. INTEGRITY AUDIT")
 print("-" * 110)
 

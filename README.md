@@ -111,7 +111,7 @@ The project was made in Google Colab. The final cells ran on Python 3.13.18, and
 3. Open the notebook in Colab.
 4. If you only want the final results, run cells 54A, 54B, 54C, 54, 55, 56, 57 and 58 in that order. They rebuild the data and models themselves, so you can skip the earlier cells. Keep 54A, 54B and 54C in the same session.
 
-The NASA data and the trained models are not in this repository. I also removed eight leftover cells from the notebook: seven failed or temporary attempts, and one that only downloaded files. The code in the other cells is unchanged.
+The NASA data and the trained models are not in this repository. I also removed eight leftover cells from the notebook: seven failed or temporary attempts, and one that only downloaded files. I also shortened the comments in the code. The code itself and the saved outputs are the same as in the original notebook.
 
 ## References
 

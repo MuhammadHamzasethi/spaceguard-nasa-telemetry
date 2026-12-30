@@ -1,23 +1,5 @@
-# ==============================================================================================================
-# SPACEGUARD - CELL 58: CONCLUSIONS, LIMITATIONS AND FINAL CHECKLIST
-# ==============================================================================================================
-#
-# PURPOSE
-#   Close the notebook with:
-#     1. Conclusions, written from the saved results
-#     2. Limitations
-#     3. Future work
-#     4. A checklist of the OEL requirements, with the evidence for each one
-#   Every measured number in the text is read from a saved file. Nothing is typed in by hand.
-#
-# REQUIRES
-#   The results saved by Cells 54A to 57 on Google Drive.
-#   No variables from memory are needed, so this cell also works in a new Colab session.
-#
-# DATA POLICY
-#   Reads saved tables only. No telemetry is loaded, no model is loaded, nothing is trained and Holdout is
-#   not scored again. The conclusions describe the frozen system and change no decision.
-# ==============================================================================================================
+# Cell 58: Conclusions, limitations and final checklist
+# Writes the conclusions, limitations and checklist. All numbers are read from the saved files.
 
 import hashlib
 import json
@@ -41,10 +23,7 @@ def cell58_check(name, passed, details="", required=False):
     if required and not passed:
         raise RuntimeError(f"Stopped. Failed check: {name} {details}")
 
-
-# --------------------------------------------------------------------------------------------------------------
-# LOAD SAVED RESULTS
-# --------------------------------------------------------------------------------------------------------------
+# Load saved results
 if not os.path.isdir("/content/drive/MyDrive"):
     from google.colab import drive
     drive.mount("/content/drive")
@@ -94,7 +73,6 @@ def file_sha256(path):
     with open(path, "rb") as file:
         return hashlib.sha256(file.read()).hexdigest()
 
-
 cell58_check("Frozen models are unchanged since Holdout",
              file_sha256(other_paths["models_file"]) == record["frozen_models_sha256"], required=True)
 cell58_check("Holdout predictions are unchanged since Cell 55",
@@ -142,10 +120,7 @@ def flag_all_difference(craft):
     table = tables["differences"]
     return table[(table["spacecraft"] == craft) & (table["compared_with"] == "Flag every sample")].iloc[0]
 
-
-# --------------------------------------------------------------------------------------------------------------
-# 1. CONCLUSIONS
-# --------------------------------------------------------------------------------------------------------------
+# Conclusions
 conclusions = []
 dataset = tables["dataset"]
 conclusions.append((
@@ -255,9 +230,7 @@ conclusions.append((
     "Results differ a lot between channels. Channel F1 ranges for " + "; ".join(parts) + ". The project shows the "
     "full method on real data, but the models are not reliable enough to monitor a spacecraft."))
 
-# --------------------------------------------------------------------------------------------------------------
-# 2. LIMITATIONS AND 3. FUTURE WORK
-# --------------------------------------------------------------------------------------------------------------
+# Limitations and future work
 related = tables["related"].set_index("channels")
 margin_text = "; ".join(
     f"{craft} " + ("keeps the same model at every margin tested" if tables["margins"][craft].nunique() == 1
@@ -296,9 +269,7 @@ future_work = [
     "Test any improved system on new, unseen data. This Holdout has been used and cannot give an unbiased result again."
 ]
 
-# --------------------------------------------------------------------------------------------------------------
-# 4. REQUIREMENTS CHECKLIST
-# --------------------------------------------------------------------------------------------------------------
+# Requirements checklist
 figure_files = sorted(name for name in os.listdir(FIGURE_DIR) if name.endswith(".png")) if os.path.isdir(FIGURE_DIR) else []
 figure_numbers = {name[:2] for name in figure_files}
 expected_figures = {f"{number:02d}" for number in range(1, 17)}
@@ -312,7 +283,6 @@ def has_figures(*numbers):
 def done(condition):
     """Return the status of a task that is either finished or not."""
     return "Completed" if condition else "Failed"
-
 
 one_partition = not tables["partition"]["channel"].duplicated().any()
 k_values = sorted(tables["elbow"]["K"].unique())
@@ -345,18 +315,13 @@ for craft in SPACECRAFT:
 checklist.append(("Reliable on every channel", "Remaining limitation", "Channel results vary widely, figure 10"))
 checklist_df = pd.DataFrame(checklist, columns=["requirement", "status", "evidence"])
 
-# --------------------------------------------------------------------------------------------------------------
-# PRINT AND SAVE
-# --------------------------------------------------------------------------------------------------------------
-
-
+# Print and save
 def print_items(title, items):
     """Print a numbered list of (heading, text) items."""
     print("\n" + title)
     print("-" * 110)
     for number, (heading, text) in enumerate(items, start=1):
         print(textwrap.fill(f"{number}. {heading}. {text}", width=108, subsequent_indent="   "))
-
 
 print_items("1. CONCLUSIONS", conclusions)
 print_items("2. LIMITATIONS", limitations)
@@ -382,9 +347,7 @@ with open(conclusions_path, "w", encoding="utf-8") as file:
     file.write("\n".join(document) + "\n")
 checklist_df.to_csv(checklist_path, index=False)
 
-# --------------------------------------------------------------------------------------------------------------
-# 5. INTEGRITY AUDIT
-# --------------------------------------------------------------------------------------------------------------
+# Integrity audit
 unfinished = checklist_df[(checklist_df["status"] == "Failed")
                           & ~checklist_df["requirement"].str.contains("beats flagging")]
 cell58_check("Every required task in the checklist is finished", unfinished.empty,
